@@ -57,6 +57,7 @@ The last two return why a person is needed. An empty list from both is the only 
 | Order already refunded | Refused; also blocked by `UNIQUE (order_id)` |
 | Order ships while awaiting approval | Approval is recorded as **blocked** with the reason; nothing executes |
 | Model error or quota exhausted | Two more models try, each with its own quota, then a human |
+| A tool or the database fails | The full error is stored or logged. The model and the browser get a plain message |
 | Model misreads a question as a refund request | `unclearIntent` sends it to a human |
 | Model loops, or stops without acting | Eight-step limit, then a human |
 | Server dies during a run | Requests stuck for three minutes go to a human the next time the queue is read |
@@ -66,7 +67,7 @@ The last two return why a person is needed. An empty list from both is the only 
 - **Double refund.** `refunds.order_id` is unique. Row locks make the loser fail with a clear message; the constraint makes a second row impossible.
 - **Double approval.** `UPDATE decisions … WHERE id = $1 AND status = 'pending'` has one winner. The action runs in the same transaction, so "approved" and "executed" cannot disagree. The loser gets HTTP 409 and the current state.
 - **Cancel against refund.** Cancelling writes its refund to the same table under the same lock, so the two cannot both pay out.
-- **Console.** It polls every two seconds, never shows an optimistic result, and disables a proposal that has become invalid before anyone clicks.
+- **Console.** It polls every two seconds, never shows an optimistic result, and disables a proposal that has become invalid before anyone clicks. If the connection drops, it says so and disables both decisions until fresh data arrives.
 
 ## Design decisions
 

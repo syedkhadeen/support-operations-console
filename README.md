@@ -2,6 +2,8 @@
 
 An AI agent reads customer requests, looks up the order, and proposes a refund, cancellation or replacement. Application code decides whether that proposal runs, goes to a human reviewer, or is refused. Reviewers work from a console that puts the customer's claim next to the store's records.
 
+**Live:** https://support-operations-console-delta.vercel.app (the logins are in the submission form)
+
 Design and trade-offs: [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Run it locally
@@ -60,6 +62,7 @@ A model chooses the steps, so results can vary. It may escalate a request listed
 | Hard guardrails | `findViolation` in [src/lib/policy.ts](src/lib/policy.ts) |
 | What the agent may do alone | `reasonsForHuman` in [src/lib/policy.ts](src/lib/policy.ts) |
 | The customer really asked for it | `unclearIntent` in [src/lib/intent.ts](src/lib/intent.ts) |
+| What the browser sees of each agent step | [src/lib/steps.ts](src/lib/steps.ts), so raw tool data and errors stay on the server |
 | Rate limits | [src/lib/rate-limit.ts](src/lib/rate-limit.ts) |
 | Schema history | [migrations/](migrations) |
 | Reviewer identity | [src/lib/auth.ts](src/lib/auth.ts), read by every API route |
@@ -84,7 +87,7 @@ WHERE r.id = 6 ORDER BY t.id;
 
 1. Create a Neon database. Put its URL and new, random `REVIEWER_LOGINS` in your environment and run `pnpm db:setup` from your machine.
 2. Import the repository in Vercel. Set `DATABASE_URL` (Neon's pooled URL), `GROQ_API_KEY`, `DAILY_RUN_CAP` and a new random `SESSION_SECRET`.
-3. Deploy, then run `pnpm race https://<your-app>`.
+3. Deploy, then run `pnpm race https://<your-app>`. After that, Vercel deploys every push to `main`.
 
 ## Abuse protection
 
