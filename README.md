@@ -86,10 +86,20 @@ WHERE r.id = 6 ORDER BY t.id;
 2. Import the repository in Vercel. Set `DATABASE_URL` (Neon's pooled URL), `GROQ_API_KEY`, `DAILY_RUN_CAP` and a new random `SESSION_SECRET`.
 3. Deploy, then run `pnpm race https://<your-app>`.
 
+## Abuse protection
+
+The server enforces these limits. The counts are in Postgres, so all server instances share them.
+
+| Action | Limit | Over the limit |
+| --- | --- | --- |
+| Sign in | 10 failed attempts per address in 15 minutes | `429` with a wait time |
+| New request | 20 per reviewer per minute | `429` with a wait time |
+| Agent runs | `DAILY_RUN_CAP` requests in 24 hours (default 100) | The request goes to a human |
+
+Approvals have no rate limit. A database lock and unique constraints make each one safe to repeat.
+
 ## Known limits
 
 - The "New request" form lets a signed-in reviewer act as any seeded customer. It stands in for a real inbox.
-- Rate limits: 10 failed sign-ins per address in 15 minutes, 20 new requests per reviewer per minute, and the daily agent cap. Approvals are not limited, so concurrency tests are not disturbed.
 - The Groq free tier limits each model to 100 requests per day, 10 per minute, and 8,000 tokens per minute. A run needs two or three requests, so expect about 100 runs a day and a few per minute across the three models. Beyond that, requests go to a human.
 - No money moves. A row in `refunds` stands in for the payment provider.
-- After the agent has handled `DAILY_RUN_CAP` requests in 24 hours, new requests go straight to a human.
