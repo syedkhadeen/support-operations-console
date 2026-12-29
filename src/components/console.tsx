@@ -18,7 +18,8 @@ const statusOf = (row: QueueRow): Status => row.decision?.status ?? "processing"
 type Props = { reviewer: string; customers: CustomerOption[] };
 
 export function Console(props: Props) {
-  const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { refetchInterval: 2000, refetchIntervalInBackground: false } } }));
+  // networkMode "always": the default pauses silently when the device is offline, and old data would look current.
+  const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { refetchInterval: 2000, refetchIntervalInBackground: false, networkMode: "always", retry: 1 } } }));
   return <QueryClientProvider client={client}><Desk {...props} /></QueryClientProvider>;
 }
 
@@ -46,7 +47,7 @@ function Desk({ reviewer, customers }: Props) {
       <header className="top">
         <h1>Support desk</h1>
         <p className="reviewer">Signed in as <strong>{reviewer}</strong></p>
-        <button onClick={() => fetch("/api/session", { method: "DELETE" }).then(() => location.reload())}>Sign out</button>
+        <button onClick={() => fetch("/api/session", { method: "DELETE" }).then(() => location.reload(), () => alert("Not signed out: no connection to the server. Try again."))}>Sign out</button>
         <button onClick={() => dialog.current?.showModal()}>New request</button>
       </header>
 
@@ -116,7 +117,8 @@ function NewRequest({ dialog, customers, onCreated }: {
   return (
     <dialog ref={dialog} aria-labelledby="new-title">
       <form onSubmit={submit}>
-        <h2 id="new-title">Send a request as a customer</h2>
+        <h2 id="new-title">Test a customer request</h2>
+        <p className="hint">Write as this customer. The agent handles it like a real message. Nothing is sent to anyone.</p>
         <label>Customer
           <select value={customerId} onChange={(e) => setCustomerId(Number(e.target.value))}>
             {customers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}

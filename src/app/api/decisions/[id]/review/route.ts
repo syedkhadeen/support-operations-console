@@ -1,10 +1,11 @@
 import { z } from "zod";
 import { review } from "@/lib/actions";
 import { currentReviewer, signInFirst } from "@/lib/auth";
+import { text } from "@/lib/text";
 
 const Body = z.object({
   verdict: z.enum(["approve", "reject"]),
-  note: z.string().trim().max(500).optional(),
+  note: text(500).optional(),
   // The name on the reviewer's screen. Never used as the identity, only to catch a tab left open by someone else.
   shownAs: z.string().optional(),
 });

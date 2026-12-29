@@ -94,7 +94,7 @@ dialog h2 { font-size: 20px; }
 dialog label { display: grid; gap: 5px; font-weight: 600; }
 dialog select, dialog textarea { font-weight: 400; width: 100%; }
 
-@media (max-width: 1100px) { .desk { grid-template-columns: 340px minmax(0, 1fr); } .filters button { font-size: 13px; } }
+@media (max-width: 1100px) { .desk { grid-template-columns: 340px minmax(0, 1fr); } .filters { padding: 0 8px; } .filters button { font-size: 13px; } }
 @media (max-width: 820px) {
   .desk { grid: "top" auto "view" minmax(0, 1fr) / minmax(0, 1fr); }
   .queue, main { grid-area: view; border: 0; }
@@ -110,5 +110,11 @@ dialog select, dialog textarea { font-weight: 400; width: 100%; }
   .compare section + section { border-top: 1px solid var(--line); }
   .decide { padding: 12px 16px; }
   .decide .actions { width: 100%; }
-  .decide .primary { flex: 1 1 100%; }
+  .decide .actions button { flex: 1 1 auto; }
+}
+/* Short screens: the decision bar follows the evidence instead of covering it. */
+@media (max-height: 620px) {
+  main { overflow-y: auto; }
+  .case { height: auto; min-height: 100%; }
+  .case-body { overflow: visible; }
 }

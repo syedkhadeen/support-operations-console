@@ -8,10 +8,11 @@ import { db } from "@/lib/db";
 import { listRequests } from "@/lib/queries";
 import { newRequestLimit, overLimit } from "@/lib/rate-limit";
 import { customers, requests } from "@/lib/schema";
+import { text } from "@/lib/text";
 
 export const maxDuration = 120; // three model attempts of 35 seconds each
 
-const Body = z.object({ customerId: z.number().int().positive().max(2_147_483_647), message: z.string().trim().min(1).max(2000) });
+const Body = z.object({ customerId: z.number().int().positive().max(2_147_483_647), message: text(2000).min(1) });
 
 export async function GET() {
   if (!(await currentReviewer())) return signInFirst();

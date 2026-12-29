@@ -1,8 +1,9 @@
 import { z } from "zod";
 import { checkLogin, getSession } from "@/lib/auth";
 import { overLimit, signInLimit } from "@/lib/rate-limit";
+import { text } from "@/lib/text";
 
-const Body = z.object({ username: z.string().trim().min(1).max(60), password: z.string().min(1).max(200) });
+const Body = z.object({ username: text(60).min(1), password: z.string().min(1).max(200) });
 
 export async function POST(req: Request) {
   // Vercel sets this header itself, so a client cannot forge it there. Behind another proxy, check that it does the same.
